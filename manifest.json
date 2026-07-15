@@ -1,0 +1,9 @@
+{
+  "name": "Japanese Number Trainer",
+  "short_name": "Japanese Numbers",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f0f4f8",
+  "theme_color": "#0f172a",
+  "description": "Practice reading Japanese numbers with a quiz game"
+}

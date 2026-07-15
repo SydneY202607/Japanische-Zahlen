@@ -1,0 +1,269 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="manifest" href="manifest.json">
+    <title>Zahlen lernen</title>
+</head>
+<body>
+    <video id="bg-video" autoplay muted loop playsinline>
+        <source src="background.mp4" type="video/mp4">
+    </video>
+    <audio id="bg-audio" loop preload="auto">
+        <source src="music.mp3" type="audio/mpeg">
+    </audio>
+    <header>いらっしゃいませ！</header>
+    <div class="container">
+        <p>レベル選んでください</p>
+        <button type="button" onclick="goToPage()">1-20</button>
+        <button type="button" onclick="goToPage2()">1-100</button>
+        <button type="button" onclick="goToPage3()">1-1.000</button>
+        <button type="button" onclick="goToPage4()">1-10.000</button>
+        <button id="stats-btn" type="button">Stats</button>
+    </div>
+    <div id="stats-overlay" class="stats-overlay" style="display:none;">
+        <div class="stats-modal">
+            <div class="stats-header">
+                <h2>Stats</h2>
+                <button id="stats-close-btn" type="button">閉める</button>
+            </div>
+            <div id="stats-content" class="stats-content"></div>
+        </div>
+    </div>
+    <script src="Scipt.js"></script>
+    <script>
+        (function () {
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('service-worker.js').catch(function () {});
+            }
+
+            var audio = document.getElementById('bg-audio');
+            if (!audio) return;
+            audio.volume = 0.3;
+            audio.play().catch(function () {});
+        })();
+    </script>
+    <style>
+        body {
+            background: linear-gradient(to right, #f0f4f8, #d9e2ec);
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            position: relative;
+            overflow: hidden;
+        }
+        header {
+            font-size: 2.5rem;
+            font-family: 'Georgia', serif;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 24px;
+            text-align: center;
+            z-index: 1;
+        }
+        #bg-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -1;
+        }
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            z-index: 1;
+            width: min(420px, calc(100% - 32px));
+            padding: 28px;
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18);
+        }
+        .container p {
+            color: #334155;
+            margin: 0;
+        }
+        button {
+            width: 220px;
+            padding: 18px 24px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            background: #747f96;
+            color: rgb(255, 255, 255);
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+            z-index: 1;
+        }
+        button:hover {
+            background: #1c2233;
+        }
+        .stats-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.72);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 20;
+        }
+        .stats-modal {
+            width: min(760px, 100%);
+            max-height: 85vh;
+            overflow-y: auto;
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.25);
+        }
+        .stats-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .stats-header h2 {
+            margin: 0;
+        }
+        .stats-section {
+            margin-bottom: 18px;
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            border-radius: 14px;
+            padding: 12px;
+            background: #f8fafc;
+        }
+        .stats-section h3 {
+            margin: 0 0 8px;
+            font-size: 1rem;
+        }
+        .stats-summary {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+            color: #334155;
+            font-size: 0.95rem;
+        }
+        .stats-pill {
+            padding: 4px 8px;
+            border-radius: 999px;
+            background: #e2e8f0;
+        }
+        .stats-list {
+            display: grid;
+            gap: 8px;
+        }
+        .stats-item {
+            padding: 8px 10px;
+            border-radius: 10px;
+            background: white;
+            border: 1px solid rgba(15, 23, 42, 0.06);
+            font-size: 0.9rem;
+        }
+        .stats-item.correct {
+            background: rgba(40, 167, 69, 0.12);
+        }
+        .stats-item.incorrect {
+            background: rgba(220, 53, 69, 0.12);
+        }
+        .stats-item.skipped {
+            background: rgba(148, 163, 184, 0.2);
+        }
+    </style>
+    <script>
+        (function () {
+            var overlay = document.getElementById('stats-overlay');
+            var openBtn = document.getElementById('stats-btn');
+            var closeBtn = document.getElementById('stats-close-btn');
+            var content = document.getElementById('stats-content');
+            var storageKey = 'japanese-stats-history';
+
+            function readEntries() {
+                try {
+                    var stored = window.localStorage.getItem(storageKey);
+                    if (!stored) {
+                        return [];
+                    }
+                    var parsed = JSON.parse(stored);
+                    return Array.isArray(parsed) ? parsed : [];
+                } catch (err) {
+                    return [];
+                }
+            }
+
+            function formatTime(timestamp) {
+                try {
+                    return new Date(timestamp).toLocaleString();
+                } catch (err) {
+                    return '';
+                }
+            }
+
+            function buildSection(title, entries) {
+                var rows = entries.map(function (entry) {
+                    var correct = entry.correct || 0;
+                    var wrong = entry.wrong || 0;
+                    var skipped = entry.skipped || 0;
+                    var label = (entry.range || 'Game') + ' · ' + (entry.mode || 'Limited') + (entry.limit ? ' · ' + entry.limit : '');
+                    return '<div class="stats-item"><strong>' + label + '</strong><div class="stats-summary"><span class="stats-pill">正しい: ' + correct + '</span><span class="stats-pill">違う: ' + wrong + '</span><span class="stats-pill">スキップする: ' + skipped + '</span></div><div class="stats-summary"><span class="stats-pill">合計: ' + (entry.total || (correct + wrong + skipped)) + '</span><span class="stats-pill">' + formatTime(entry.timestamp) + '</span></div></div>';
+                }).join('');
+
+                return '<section class="stats-section"><h3>' + title + '</h3><div class="stats-list">' + rows + '</div></section>';
+            }
+
+            function renderStats() {
+                var entries = readEntries().sort(function (a, b) { return b.timestamp - a.timestamp; });
+                if (!entries.length) {
+                    content.innerHTML = '<p>No stats yet. Finish a round to populate this view.</p>';
+                    return;
+                }
+
+                var sections = [
+                    { title: 'Last 10 games', entries: entries.slice(0, 10) },
+                    { title: 'Last 20 games', entries: entries.slice(0, 20) },
+                    { title: 'Last 24 hours', entries: entries.filter(function (entry) { return Date.now() - entry.timestamp <= 24 * 60 * 60 * 1000; }) },
+                    { title: 'Last 7 days', entries: entries.filter(function (entry) { return Date.now() - entry.timestamp <= 7 * 24 * 60 * 60 * 1000; }) },
+                    { title: 'Last 30 days', entries: entries.filter(function (entry) { return Date.now() - entry.timestamp <= 30 * 24 * 60 * 60 * 1000; }) }
+                ];
+
+                content.innerHTML = sections.map(function (section) {
+                    return buildSection(section.title, section.entries);
+                }).join('');
+            }
+
+            if (openBtn) {
+                openBtn.addEventListener('click', function () {
+                    renderStats();
+                    if (overlay) overlay.style.display = 'flex';
+                });
+            }
+            if (closeBtn) {
+                closeBtn.addEventListener('click', function () {
+                    if (overlay) overlay.style.display = 'none';
+                });
+            }
+            if (overlay) {
+                overlay.addEventListener('click', function (event) {
+                    if (event.target === overlay) {
+                        overlay.style.display = 'none';
+                    }
+                });
+            }
+        })();
+    </script>
+</body>
+</html>

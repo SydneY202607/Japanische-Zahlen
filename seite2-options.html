@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1-20 Options</title>
+    <style>
+        body { margin:0; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; font-family:Arial, sans-serif; background:#eef2ff; color:#111827; position:relative; overflow:hidden; }
+        #bg-video { position:fixed; top:0; left:0; width:100%; height:100%; object-fit:cover; z-index:-1; }
+        header { font-size:4rem; margin-bottom:16px; z-index:1; }
+        .container { display:flex; flex-direction:column; gap:12px; width:100%; max-width:420px; padding:24px; z-index:1; background: rgba(255,255,255,0.9); border-radius: 24px; box-shadow: 0 20px 40px rgba(15,23,42,0.15); }
+        .back-button { position:absolute; top:16px; left:16px; z-index:1; padding:10px 14px; font-size:0.95rem; border:none; border-radius:10px; background:#747f96; color:#fff; cursor:pointer; box-shadow: 0 6px 16px rgba(15,23,42,0.18); }
+        .back-button:hover { background:#1c2233; }
+        button { padding:14px 18px; font-size:1rem; border:none; border-radius:10px; background:#747f96; color:#fff; cursor:pointer; }
+        button:hover { background:#1c2233; }
+    </style>
+</head>
+<body>
+    <video id="bg-video" autoplay muted loop playsinline>
+        <source src="background.mp4" type="video/mp4">
+    </video>
+    <button class="back-button" onclick="location.href='index.html'">帰る</button>
+    <header>1-20 </header>
+    <div class="container">
+        <button onclick="location.href='seite2.html?mode=endless'">Endless</button>
+        <button onclick="location.href='seite2.html?limit=20'">20 番号</button>
+        <button onclick="location.href='seite2.html?limit=10'">10 番号</button>
+    </div>
+    <audio id="bg-audio" loop preload="auto">
+        <source src="music.mp3" type="audio/mpeg">
+    </audio>
+    <script>
+        (function () {
+            var audio = document.getElementById('bg-audio');
+            if (!audio) return;
+            audio.volume = 0.3;
+            audio.play().catch(function () {});
+        })();
+    </script>
+</body>
+</html>
